@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>抽象答题挑战</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #87CEEB 0%, #B0E2FF 100%);
+      min-height: 100vh;
+      padding: 20px 15px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.92);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,100,200,0.15);
+      backdrop-filter: blur(10px);
+      position: relative;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #1E88E5;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #E3F2FD;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #42A5F5, #2196F3);
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 18px;
+      color: #1976D2;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .question {
+      font-size: 18px;
+      color: #222;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .options {
+      display: grid;
+      gap: 14px;
+    }
+
+    .option {
+      background: #fff;
+      border: 2px solid #BBDEFB;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      font-size: 16px;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option::after {
+      content: '';
+      position: absolute;
+      width: 300%;
+      height: 300%;
+      top: 50%;
+      left: 50%;
+      background: rgba(33,150,243,0.15);
+      transform: translate(-50%,-50%) scale(0);
+      border-radius: 50%;
+      transition: transform 0.5s ease;
+    }
+
+    .option:active::after {
+      transform: translate(-50%,-50%) scale(1);
+    }
+
+    .option:hover {
+      border-color: #64B5F6;
+    }
+
+    .option.selected {
+      background: #2196F3;
+      color: white;
+      border-color: #1976D2;
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(33,150,243,0.3);
+    }
+
+    .btn-next {
+      margin-top: 24px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #42A5F5, #2196F3);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(33,150,243,0.25);
+    }
+
+    .btn-next:active {
+      transform: scale(0.97);
+    }
+
+    .result {
+      text-align: center;
+      animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      display: none;
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .result h2 {
+      color: #1E88E5;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .result-score {
+      font-size: 42px;
+      font-weight: bold;
+      color: #1565C0;
+      margin: 16px 0;
+    }
+
+    .restart {
+      padding: 14px 32px;
+      border-radius: 12px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      font-size: 16px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="title">抽象答题挑战</div>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="timer" id="timer">00:10</div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <button class="btn-next" id="next">下一题</button>
+
+    <div class="result" id="result">
+      <h2>挑战完成！</h2>
+      <p>你的抽象指数</p>
+      <div class="result-score" id="score">0</div>
+      <button class="restart" onclick="location.reload()">再来一次</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1+1在抽象世界等于几？",
+        options: ["2", "3", "万物", "不知道"],
+        answer: "万物"
+      },
+      {
+        q: "以下哪个最抽象？",
+        options: ["凳子", "电音", "土豆", "今天"],
+        answer: "今天"
+      },
+      {
+        q: "你觉得空气有味道吗？",
+        options: ["没有", "有", "看心情", "抽象味道"],
+        answer: "抽象味道"
+      },
+      {
+        q: "网络热门词汇‘绝绝子’属于？",
+        options: ["文学", "抽象", "废话", "艺术"],
+        answer: "抽象"
+      },
+      {
+        q: "时间是什么颜色？",
+        options: ["蓝色", "透明", "彩色", "没有颜色"],
+        answer: "蓝色"
+      },
+      {
+        q: "如果猫会说话第一句会说？",
+        options: ["饿了", "愚蠢人类", "喵", "抽象"],
+        answer: "抽象"
+      },
+      {
+        q: "‘栓Q’出自什么？",
+        options: ["英语", "抽象文化", "歌曲", "游戏"],
+        answer: "抽象文化"
+      },
+      {
+        q: "你认为人生的本质是？",
+        options: ["搞钱", "抽象", "吃饭", "睡觉"],
+        answer: "抽象"
+      },
+      {
+        q: "‘电子榨菜’指的是？",
+        options: ["泡面", "下饭视频", "芯片", "抽象食物"],
+        answer: "下饭视频"
+      },
+      {
+        q: "本次答题你感觉如何？",
+        options: ["正常", "抽象", "无聊", "炫酷"],
+        answer: "抽象"
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let selected = null;
+    let time = 10;
+    let timer;
+
+    const qEl = document.getElementById('question');
+    const optEl = document.getElementById('options');
+    const nextBtn = document.getElementById('next');
+    const progress = document.getElementById('progress');
+    const timerEl = document.getElementById('timer');
+    const resultEl = document.getElementById('result');
+    const scoreEl = document.getElementById('score');
+
+    function startTimer() {
+      clearInterval(timer);
+      time = 10;
+      timerEl.textContent = '00:10';
+      timer = setInterval(() => {
+        time--;
+        timerEl.textContent = `00:${time < 10 ? '0' + time : time}`;
+        if (time <= 0) {
+          clearInterval(timer);
+          next();
+        }
+      }, 1000);
+    }
+
+    function render() {
+      if (current >= questions.length) {
+        showResult();
+        return;
+      }
+      selected = null;
+      nextBtn.disabled = false;
+      const item = questions[current];
+      qEl.textContent = item.q;
+      progress.style.width = `${(current / questions.length) * 100}%`;
+      optEl.innerHTML = '';
+      item.options.forEach(o => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = o;
+        div.onclick = () => {
+          document.querySelectorAll('.option').forEach(d => d.classList.remove('selected'));
+          div.classList.add('selected');
+          selected = o;
+        };
+        optEl.appendChild(div);
+      });
+      startTimer();
+    }
+
+    function next() {
+      clearInterval(timer);
+      if (selected === questions[current].answer) score++;
+      current++;
+      render();
+    }
+
+    function showResult() {
+      document.querySelector('.title').classList.add('hide');
+      document.querySelector('.progress-bar').classList.add('hide');
+      timerEl.classList.add('hide');
+      qEl.classList.add('hide');
+      optEl.classList.add('hide');
+      nextBtn.classList.add('hide');
+      resultEl.style.display = 'block';
+      scoreEl.textContent = `${score}/${questions.length}`;
+    }
+
+    nextBtn.onclick = next;
+    render();
+  </script>
+</body>
+</html>

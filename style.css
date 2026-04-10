@@ -1,0 +1,45 @@
+/* 选项点击爆炸动效 */
+.option::after {
+  content: '';
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  top: 50%;
+  left: 50%;
+  background: rgba(33,150,243,0.2);
+  transform: translate(-50%,-50%) scale(0);
+  border-radius: 50%;
+  transition: transform 0.45s ease;
+}
+.option:active::after {
+  transform: translate(-50%,-50%) scale(1);
+}
+
+/* 选中状态弹性动效 */
+.option.selected {
+  transform: scale(1.03);
+  box-shadow: 0 6px 20px rgba(33,150,243,0.3);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 按钮光效交互 */
+.next-btn {
+  position: relative;
+  overflow: hidden;
+}
+.next-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);
+  transition: left 0.6s ease;
+}
+.next-btn:active::before {
+  left: 100%;
+}
+.next-btn:active {
+  transform: scale(0.96);
+}

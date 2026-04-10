@@ -1,0 +1,62 @@
+// 全局交互逻辑
+let current = 0, score = 0, selected = null, timer;
+const timeLimit = 10;
+
+// 选项点击交互
+function bindOptionClick() {
+  document.querySelectorAll('.option').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.option').forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      selected = item.textContent;
+    });
+  });
+}
+
+// 下一题动效 + 进度条交互
+function nextQuestion() {
+  clearInterval(timer);
+  if (selected === questions[current].answer) score++;
+  
+  current++;
+  updateProgress();
+  
+  if (current >= questions.length) {
+    showResultAnimate();
+    return;
+  }
+  
+  renderQuestion();
+  startTimer();
+}
+
+// 进度条流畅动画
+function updateProgress() {
+  const progress = document.getElementById('progress');
+  progress.style.width = (current / questions.length) * 100 + '%';
+}
+
+// 倒计时交互
+function startTimer() {
+  clearInterval(timer);
+  let t = timeLimit;
+  timerEl.textContent = '00:' + (t < 10 ? '0' + t : t);
+  
+  timer = setInterval(() => {
+    t--;
+    timerEl.textContent = '00:' + (t < 10 ? '0' + t : t);
+    if (t <= 0) {
+      clearInterval(timer);
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+// 结果页弹出动画
+function showResultAnimate() {
+  document.querySelector('.result').style.display = 'block';
+  document.getElementById('score').textContent = score + '/' + questions.length;
+}
+
+// 绑定按钮
+document.getElementById('next').onclick = nextQuestion;
